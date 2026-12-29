@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>水浒战棋 · 十回聚义</title>
+<title>水浒战棋 · 十回聚义 · 奇谋版</title>
 <style>*{box-sizing:border-box}
 :root{--paper:#fff4d4;--gold:#edc882;--black:#171c1d;--jade:#73e8dd;--kai:"Kaiti SC",STKaiti,KaiTi,"Songti SC",serif;--brush:"Xingkai SC",STXingkai,"Kaiti SC",KaiTi,"Songti SC",serif;font-size:min(1vw,1.88dvh)}
 body{margin:0;background:#121a1a;color:var(--paper);font:600 1.2rem var(--kai);overflow:hidden;user-select:none;-webkit-user-select:none}
@@ -360,11 +360,40 @@ dialog .inner{padding-bottom:24px}
 @media(max-aspect-ratio:11/10){#board{width:98vw;height:min(72vw,calc(100dvh - 45rem));top:25rem}#queue{top:10rem;font-size:2rem}#queue .avatar{width:3rem}#queue small{font-size:1.4rem}}
 @media(max-aspect-ratio:4/5){#board{top:37rem;height:min(89vw,calc(100dvh - 86rem))}#queue{top:16rem;right:4rem;font-size:3rem;padding:1rem 2rem}#queue span:not(:first-child){display:none}}
 @media(max-aspect-ratio:4/5) and (min-aspect-ratio:5/8){#board{top:30rem;height:calc(100dvh - 73rem)}}
+.quest{display:flex;align-items:center;gap:1.3em;background:linear-gradient(95deg,#29261b,#193330 58%,#152725);border-block:1px solid #aa894e;padding:.75em var(--edge);text-align:left;color:#fff1d4}
+.quest b,.quest em,.stars{color:#ffda88}.quest em{font-style:normal;margin-left:auto}
+.difficulty{border:1px solid #b09a6c;color:#f5d594;border-radius:4px;padding:.55em .85em;margin:0 1em 0 auto}
+.stars{font:36px Georgia;text-align:center;letter-spacing:.24em;text-shadow:0 1px 12px #d6893099}
+#orders,#alarm{position:absolute;left:2rem;border:1px solid #dcba76;border-radius:.35rem;box-shadow:0 3px 8px #12100844;background:#102323f5;line-height:1.5;text-align:left;font-size:1.05rem;color:#fff1cd;padding:.37em .85em}
+#orders{top:10.2rem;display:flex;gap:.95em;align-items:center}
+#orders b{color:#ffdb85;font-size:1.18em}
+#orders span{border-left:1px solid #d0bd855c;padding-left:.85em}
+#alarm{top:14.1rem;color:#91e6cb}
+#alarm.armed{background:#441e18f5;border-color:#f5a578;color:#ffe1c7}
+#alarm b{color:#ffbc7f}
+#grid path.danger{fill:url(#volley);stroke:#9d2b18;stroke-width:1.6}
+#grid path.move.danger{stroke:#4ffff1;stroke-width:2.5}
+#grid path.danger.route,#grid path.danger:hover{stroke:#fff2ae;stroke-width:3}
+#grid path.bonus{stroke:#fff3ac;stroke-width:3;fill:#ffbb3299}
+.stratagem{position:absolute;pointer-events:none;transform:translate(-50%,-74%) rotate(45deg);background:#5a3615;outline:1px solid #6b350e;border:2px solid #ffdd75;box-shadow:0 0 13px #ffbe24,inset 0 0 7px #e89129;width:3.1%;aspect-ratio:1;display:grid;place-items:center}
+.stratagem b{transform:rotate(-45deg);font:900 min(1.9vw,3.5dvh) var(--kai);color:#ffed9b}
+.sigil,.risk{position:absolute;bottom:4%;right:0;border:1px solid #eddfa2;border-radius:50%;background:#163737;color:#fff1a2;font-size:1.05rem;width:1.45em;line-height:1.35em;text-align:center}
+.risk{background:#9f2415;color:#fff5cb;left:0}
+@media(max-aspect-ratio:3/2){#orders{top:11rem}#alarm{top:15rem}}
+@media(max-aspect-ratio:11/10){#orders,#alarm{font-size:1.45rem;left:1.4rem}#orders{top:14rem}#alarm{top:19rem}.sigil,.risk{font-size:1.55rem}}
+@media(max-aspect-ratio:4/5){#orders,#alarm{font-size:2.16rem;left:1.3rem;padding:.3em .55em}#orders{top:19rem;flex-direction:column;gap:0}#orders span{border:0;padding:0}#alarm{top:29rem}.sigil,.risk{font-size:2rem}.stratagem{width:4%}.stratagem b{font-size:3vw}}
+@media(max-aspect-ratio:4/5) and (min-aspect-ratio:5/8){#orders{top:17rem}#alarm{top:25rem;font-size:1.8rem}}
+@media(max-width:740px){.quest{font-size:12px;gap:.4em;flex-wrap:wrap}.quest span{order:3;width:100%}.difficulty{font-size:3.2vw;margin:0;padding:.4em}.lineup>div{display:none}.lineup{gap:.5vw}}
+.linkable{position:absolute;top:0;left:50%;translate:-50% -50%;border:1px solid #f8dea6;background:#133a36;color:#9cfff5;font-size:max(11px,1.05rem);padding:.1em .35em;white-space:nowrap}
+.burst{position:absolute;pointer-events:none;width:8%;aspect-ratio:1;translate:-50% -65%;border-radius:50%;border:3px solid #a1fff6;box-shadow:0 0 14px #55e1df,inset 0 0 15px #fff8cf;animation:ripple .68s ease-out forwards}
+.burst.special{width:13%;border-color:#ffe893;box-shadow:0 0 24px #f29726,inset 0 0 18px #fff8cf}
+@keyframes ripple{from{scale:.25;opacity:1}to{scale:1.45;opacity:0}}
+@media(prefers-reduced-motion:reduce){.burst{animation:none;display:none}}
 </style>
 </head>
 <body>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true">
-<defs>
+<defs><pattern id="volley" width="32" height="32" patternUnits="userSpaceOnUse"><rect width="32" height="32" fill="#b92a1b" opacity=".37"/><path d="M-8 8L8 -8M0 32L32 0M24 40L40 24" stroke="#8a1109" stroke-width="8" opacity=".55"/></pattern>
 <filter id="portraitMask" color-interpolation-filters="sRGB"><feComponentTransfer><feFuncA type="linear" slope="4.1" intercept="-2.86"/></feComponentTransfer><feDropShadow dx="1" dy="0" stdDeviation="3" flood-color="#0e191a" flood-opacity=".7"/></filter>
  <filter id="ink" x="-15%" y="-15%" width="130%" height="130%"><feTurbulence type="fractalNoise" baseFrequency=".04 .28" numOctaves="3" result="noise"/><feDisplacementMap in="SourceGraphic" in2="noise" scale="12" xChannelSelector="R" yChannelSelector="G"/></filter>
  <symbol id="brush" viewBox="0 0 360 100" preserveAspectRatio="none">
@@ -375,7 +404,7 @@ dialog .inner{padding-bottom:24px}
 <main id="camp"></main><main id="game" hidden>
 <div id="land"></div>
 <div id="board"><svg id="grid" viewBox="0 0 2200 2200" preserveAspectRatio="none"></svg><div id="pieces"></div><div id="effects"></div></div>
-<header>
+<header><button id="orders"></button><button id="alarm"></button>
  <button id="chapter" aria-label="查看章回与胜利条件">
  <svg class="paint"><use href="#brush"/></svg>
  <div class="heading"><span id="number"></span><b id="title"></b></div>
@@ -482,13 +511,15 @@ function foeStats(ch,type,id,name){
 function enemy(s,type,p){
  const [job,range,step]=({3:['刀盾兵',1,2],4:['弓箭手',3,2],5:[chapters[s.ch].boss,2,2],16:['妖术师',3,2],17:['铁骑兵',1,4]})[type];
  const name=s.ch===0&&p===63?'董超':job,id=s.units.length,v=foeStats(s.ch,type,s.units.filter(w=>!w.ally).length+5,name);
+ const threat=s.hard?1.45:1.12;
+ v.max=Math.ceil(v.max*(s.hard?1.55:type===5?1.28:1.12));v.atk=Math.ceil(v.atk*threat);v.spell=Math.ceil(v.spell*threat);
  s.units.push({...v,name,p,type,hp:v.max,mp:v.maxMp,range,step,id,ally:false});
 }
 function initiative(s){
- return living(s).filter(u=>!u.done).sort((a,b)=>b.speed-a.speed||a.id-b.id);
+ return living(s).filter(u=>!u.done).sort((a,b)=>Number(b.id===s.pinned)-Number(a.id===s.pinned)||b.speed-a.speed||a.id-b.id);
 }
 function endAction(u){
- u.done=true;u.stun=false;u.root=false;u.weak=0;
+ u.dash=0;u.done=true;u.stun=false;u.root=false;u.weak=0;
 }
 function magicHit(u,k){return u.magic||!!k?.friend}
 
@@ -498,18 +529,18 @@ function start(c){
   const h=heroes[hero],v=stats(c,hero);
   return {...v,id,hero,type:h.type,name:h.name,title:h.title,ally:true,hp:v.max,mp:v.maxMp,rage:0,xp:c.xp[hero],p:a.start[id]};
  });
- const s={ch,units,round:1,sel:0,log:['第 1 回合 · '+a.title],result:'',wine:[...a.wine],chests:[...a.chests],found:[],wave:copy(a.wave)};
- a.enemy.forEach(([t,p])=>enemy(s,t,p));s.sel=initiative(s).find(u=>u.ally).id;c.battle=s;return s;
+ const s={ch,units,hard:!!c.hard,seals:1,round:1,sel:0,log:['第 1 回合 · '+a.title],result:'',wine:[...a.wine],chests:[...a.chests],found:[],wave:copy(a.wave)};
+ a.enemy.forEach(([t,p])=>enemy(s,t,p));s.sel=initiative(s).find(u=>u.ally).id;planVolley(s);c.battle=s;return s;
 }
 function claim(c,boon){
  const s=c.battle;if(!s||s.result!=='won')return;
  const a=chapters[s.ch],reward=loot(s.ch,0);
  for(const id of unlocked(c)){
   const u=s.units.find(v=>v.hero===id);
-  c.xp[id]=u?u.xp+40:c.xp[id]+25;
+  c.xp[id]=u?u.xp+40+(s.secret?30:0):c.xp[id]+25;
  }
  c.gear.push(...s.found,reward);
- c.history.push({round:s.round,alive:team(s).length,boxes:s.found.length});
+ c.history.push({stars:medals(s),hard:s.hard,round:s.round,alive:team(s).length,boxes:s.found.length});
  if(a.join!=null)c.xp[a.join]=(s.ch+1)*85;
  c.boons.push(boon);
  if(c.ch===9)c.complete=true;else c.ch++;
@@ -519,11 +550,11 @@ const living=s=>s.units.filter(u=>u.hp>0);
 const team=(s,ally=true)=>living(s).filter(u=>u.ally===ally);
 const ready=s=>team(s).filter(u=>!u.done);
 const at=(s,p)=>living(s).find(u=>u.p===p);
-function paths(s,u,limit=u.step){
+function paths(s,u,limit=u.step+(u.dash||0)){
  const routes=new Map([[u.p,[]]]);
  if(u.moved||u.root)return routes;
  const blocked=new Set([...chapters[s.ch].rocks,...living(s).map(v=>v.p)]);
- if(!u.ally)blocked.add(chapters[s.ch].flag);
+ if(!u.ally){blocked.add(chapters[s.ch].flag);if(!s.secret&&s.round<=2)blocked.add(trick(s)[0])}
  for(const [p,route] of routes){
   if(route.length>=limit)continue;
   for(const q of [p+10,p+1,p-10,p-1]){
@@ -546,7 +577,7 @@ function damage(u,v,k){
  const magic=magicHit(u,k),defence=magic?v.ward:v.def;
  const n=(magic?u.spell:u.atk)*scaled(u,k)/100*(u.boost?1.4:1)*(u.weak?.65:1);
  if(k?.friend)return Math.round(n);
- return Math.max(1,Math.round(n*100/(100+defence)*(v.guard?.5:1)*(k?.kind==='pierce'&&v.hp>v.max/2?1.25:1)));
+ return Math.max(1,Math.round(n*(chain(u,v,k)?1.4:1)*100/(100+defence)*(v.guard?.5:1)*(k?.kind==='pierce'&&v.hp>v.max/2?1.25:1)));
 }
 function logEvent(s,msg){s.log.unshift(msg);s.log.length=Math.min(80,s.log.length)}
 function check(s){
@@ -561,6 +592,7 @@ function check(s){
 function arrive(s,u,p){
  u.p=p;u.moved=true;
  if(!u.ally)return;
+ if(p===trick(s)[0]&&!s.secret&&s.round<=2){trigger(s);return '奇谋'}
  if(s.wine.includes(p)){
   s.wine=s.wine.filter(n=>n!==p);u.hp=Math.min(u.max,u.hp+60);u.mp=Math.min(u.maxMp,u.mp+40);
   logEvent(s,u.name+'饮酒，恢复气血与内力');return '饮酒';
@@ -597,6 +629,13 @@ function strike(s,u,v,k){
    logEvent(s,u.name+'施展'+k.name+'，'+w.name+'恢复 '+heal+' 气血');
    xp=28;return {victim:w,n:-heal};
   }
+  const linked=chain(u,w,k);
+  if(u.ally){
+   if(linked){earn(s,1);u.rage=Math.min(100,u.rage+15);logEvent(s,'武法连携 · 军令 +1')}
+   w.mark=magicHit(u,k)?'法':'武';
+   if(w.type===5&&s.warning?.length&&++s.breaks>=s.need){s.warning=[];earn(s,1);logEvent(s,'击破蓄力 · 军令 +1')}
+   if(n>=w.hp)earn(s,1);
+  }
   const dealt=Math.min(n,w.hp);w.hp-=dealt;
   if(['root','storm','bind'].includes(kind))w.root=true;
   if(['stun','quake'].includes(kind))w.stun=true;
@@ -605,9 +644,9 @@ function strike(s,u,v,k){
   if(w.ally)w.rage=Math.min(100,w.rage+15);
   xp+=18+(!w.hp?20:0);
   logEvent(s,u.name+(k?'使出「'+k.name+'」':'攻击')+w.name+(magicHit(u,k)?'，法伤 ':'，物伤 ')+dealt+(!w.hp?'，击退对手':''));
-  return {victim:w,n:dealt};
+  return {victim:w,n:dealt,linked};
  });
- if(u.ally){u.rage=k?.ult?0:Math.min(100,u.rage+35);gain(s,u,xp)}
+ if(u.ally){u.rage=k?.ult?(hits.some(h=>h.linked)?15:0):Math.min(100,u.rage+35);gain(s,u,xp)}
  return hits;
 }
 function rest(s,u){
@@ -615,9 +654,11 @@ function rest(s,u){
  logEvent(s,u.name+'休整，进入防守状态');
 }
 function newTurn(s){
- s.round++;
+ if(s.warning?.length)volley(s);
+ if(check(s))return;
+ delete s.pinned;s.round++;
  for(const u of living(s)){
-  u.done=u.moved=false;
+  u.mark=null;u.dash=0;u.done=u.moved=false;
   u.boost=Math.max(0,(u.boost||0)-1);
   if(u.ally)u.mp=Math.min(u.maxMp,u.mp+10);
  }
@@ -629,7 +670,7 @@ function newTurn(s){
   s.wave=[];logEvent(s,'敌方援军到达！');
  }
  s.sel=initiative(s).find(u=>u.ally)?.id??0;
- if(!check(s))logEvent(s,'第 '+s.round+' 回合 · 我方行动');
+ planVolley(s);if(!check(s))logEvent(s,'第 '+s.round+' 回合');
 }
 function enemyPlan(s,u){
  if(u.stun)return {route:[]};
@@ -644,6 +685,75 @@ function enemyPlan(s,u){
   if(score<best){best=score;plan={route:route.slice(0,u.step),victim:route.length<=u.step?v:null}}
  }
  return plan;
+}
+
+// Each chapter has a different optional, time-limited objective.
+const tricks=[
+ [43,'截断林道','放倒松木，所有敌军定身至下次出手','伏林乱箭'],
+ [55,'撞响寺钟','震晕邓龙，撤销本轮攻势','滚石封山'],
+ [46,'夺下酒坊','全队饮酒，恢复 55 气血、50 怒气','醉打连环'],
+ [65,'劫取快马','全队本关移动 +2','刑场箭雨'],
+ [63,'破解盘陀路','所有敌方弓手眩晕，双防归零','庄楼齐射'],
+ [54,'斩断铁索','所有在场铁骑气血减半并定身','铁骑踏阵'],
+ [63,'假传调令','取消尚未抵达的援军，震晕在场骑兵','府衙火阵'],
+ [55,'引入芦荡','关胜双防归零，当前气血减少三成','青龙偃月'],
+ [64,'点燃号火','敌军全体损失三成当前气血','灯市火雨'],
+ [46,'夜袭粮营','截住援军，全队怒气回满','毒箭穿心']
+];
+const trick=s=>tricks[s.ch];
+const chief=s=>team(s,false).find(v=>v.type===5);
+const par=[4,4,4,5,5,6,6,5,6,7];
+const medals=s=>1+Number(!!s.secret)+Number(team(s).length===s.units.filter(v=>v.ally).length&&s.round<=par[s.ch]);
+function earn(s,n){s.seals=Math.min(6,(s.seals||0)+n)}
+function planVolley(s){
+ s.breaks=0;s.warning=[];s.need=s.hard?3:2;
+ if(!chief(s)||!team(s).length)return;
+ const pattern=(s.ch+s.round-1)%4;
+ const zone=p=>cells.filter(q=>{
+  const dx=Math.abs(x(q)-x(p)),dy=Math.abs(y(q)-y(p));
+  return [dist(p,q)<=1+(s.ch>=4?1:0),dx===0||dy===0,dx<=1&&dy<=1,dx===dy||dist(p,q)<=1][pattern];
+ });
+ const hot=team(s).map(u=>zone(u.p)).sort((a,b)=>team(s).filter(u=>b.includes(u.p)).length-team(s).filter(u=>a.includes(u.p)).length);
+ s.warning=hot[0];
+}
+const risk=(s,p)=>!!chief(s)&&!!s.warning?.includes(p);
+function volley(s){
+ const hits=[];
+ if(chief(s))for(const u of team(s))if(risk(s,u.p)){
+  const n=Math.ceil(u.max*(s.hard ? .45 : .30)*(u.guard?.5:1));
+  u.hp=Math.max(0,u.hp-n);hits.push([u.p,n]);logEvent(s,trick(s)[3]+'命中'+u.name+'，气血 −'+n);
+ }
+ s.warning=[];return hits;
+}
+function trigger(s){
+ const boss=chief(s);s.secret=true;earn(s,2);
+ for(const v of team(s,false)){
+  if(!s.ch)v.root=true;
+  if(s.ch===1&&v===boss){v.stun=true;s.warning=[]}
+  if(s.ch===4&&v.type===4){v.stun=true;v.def=v.ward=0}
+  if(s.ch===5&&v.type===17){v.hp=Math.ceil(v.hp/2);v.root=true}
+  if(s.ch===6&&v.type===17)v.stun=true;
+  if(s.ch===7&&v===boss){v.def=v.ward=0;v.hp=Math.ceil(v.hp*.7)}
+  if(s.ch===8)v.hp=Math.ceil(v.hp*.7);
+ }
+ if([6,9].includes(s.ch))s.wave=[];
+ for(const v of team(s)){
+  if(s.ch===2){v.hp=Math.min(v.max,v.hp+55);v.rage=Math.min(100,v.rage+50)}
+  if(s.ch===3)v.step+=2;
+  if(s.ch===9)v.rage=100;
+ }
+ logEvent(s,trick(s)[1]+' · '+trick(s)[2]+'，军令 +2');
+}
+const chain=(u,v,k)=>u.ally&&!v.ally&&!!v.mark&&v.mark!==(magicHit(u,k)?'法':'武');
+function issue(s,id,u){
+ const cost=[1,2,3][id];
+ if(!cost||s.issued===s.round||!(s.seals>=cost)||!team(s).includes(u))return false;
+ if(id===2&&!u.done||id===0&&(u.done||u.root))return false;
+ if(id===0){u.moved=false;u.dash=3}
+ if(id===1)for(const v of team(s)){v.guard=true;v.guardUntil=s.round+1}
+ if(id===2){s.pinned=s.sel;u.mark=null;u.dash=0;u.done=u.moved=false;u.rage=Math.min(100,u.rage+25)}
+ s.seals-=cost;s.issued=s.round;
+ logEvent(s,'军令 · '+['疾行','铁壁','再起'][id]+'　'+(id===1?'全军':u.name));return true;
 }
 </script>
 <script>'use strict';
@@ -718,6 +828,10 @@ function board(){
    if(v&&hits.includes(v)&&mode!=='move')cls='aim';
    if(v===u)cls='selected';
   }
+  if(risk(state,p))cls+=' danger';
+  if(!state.secret&&state.round<=2&&p===trick(state)[0]){
+   cls+=' bonus';pieces.push('<div class="stratagem" style="'+place(p)+'"><b>计</b></div>');
+  }
   tiles.push('<path data-p="'+p+'" class="'+cls+'" d="M'+(a*span)+' '+(b*span-100)+'l100 100-100 100-100-100Z"/>');
   if(rock)pieces.push(terrain(p));if(jar||banner)pieces.push('<div class="item '+(jar?'wine':banner?'banner':'rock')+'" style="'+place(p,1.3)+'"><div class="prop" style="background-position:'+(rock?0:jar?50:100)+'% 50%"></div></div>');
   if(safeChest(p))pieces.push('<div class="item cache" style="'+place(p,1)+'"><div class="prop elite"></div></div>');if(!v)continue;
@@ -725,7 +839,7 @@ function board(){
   pieces.push('<div id="u'+v.id+'" class="piece '+(v.ally?'ally':'foe')+(selected||(!play&&v.id===enemyId)?' chosen':'')+(mark?' mark':'')+(v.done?' done':'')+'" style="'+place(p,1)+'">'+
    '<div class="sprite '+art(costume(v))+'" style="'+bg(costume(v))+';animation-delay:-'+v.id*.47+'s"></div>'+
    '<div class="hp"><b style="--v:'+(v.hp/v.max*100)+'%"></b></div>'+
-   (selected?pointer:'')+(v.type===5?'<span class="chief">将</span>':'')+(statusOf(v)?'<span class="tag">'+statusOf(v)+'</span>':'')+
+   (play&&hits.includes(v)&&chain(u,v,tactic())?'<span class="linkable">连携</span>':'')+(v.mark?'<span class="sigil">'+v.mark+'</span>':'')+(v.ally&&risk(state,p)?'<span class="risk">危</span>':'')+(selected?pointer:'')+(v.type===5?'<span class="chief">将</span>':'')+(statusOf(v)?'<span class="tag">'+statusOf(v)+'</span>':'')+
    '<button class="touch" aria-label="'+v.name+' 气血 '+v.hp+'" data-p="'+p+'"></button></div>');
  }
  $('board').classList.toggle('friendly',!!tactic()?.friend);$('grid').innerHTML=tiles.join('');$('pieces').innerHTML=pieces.join('');
@@ -754,15 +868,15 @@ function hud(){
  $('land').setAttribute('data-field',c.map);
  set('number','第'+numerals[state.ch]+'回');set('title',c.title);
  set('goal',c.goal+' · 剩 '+(team(state,false).length+state.wave.length)+' 敌');
- $('round').innerHTML='第 <strong>'+Math.min(state.round,c.limit)+'</strong> / '+c.limit+' 回合';queueHud();set('side',(player?u.name:state.units[enemyId]?.name||'敌军')+'行动');
+ $('round').innerHTML='第 <strong>'+Math.min(state.round,c.limit)+'</strong> / '+c.limit+' 回合';queueHud();tacticsHud();set('side',(player?u.name:state.units[enemyId]?.name||'敌军')+'行动');
  $('side').style.color=player?'':'#ff967d';
  $('portrait').className=u.hero>2?'newPortrait':'';
  $('portrait').innerHTML=u.hero>2?figure(u.type):'';
  $('portrait').style.backgroundPosition=u.hero*50+'% 50%';
  $('stats').innerHTML='<div class="name"><strong>'+u.name+'</strong><span>'+u.title+'</span><small>Lv. '+level(u.xp)+' · 经验 '+u.xp%100+'</small></div>'+
  line('气血',u.hp,u.max,'#4bb9a2')+line('法力',u.mp,u.maxMp,'#4e98d3')+
- '<div class="attributes"><span>'+(u.magic?'法攻 '+u.spell:'物攻 '+u.atk)+'</span><span>射程 '+u.range+'</span><span>移动 '+u.step+'</span><span style="color:#ffc26c">怒 '+u.rage+'</span></div>';
- const hints={move:u.name+' · 速度 '+u.speed+' · 点击青色地格移动',attack:targets(state,u).length?'点红圈敌人攻击，或选择战法':u.moved?'可使用战法、撤回或休整':'射程内无敌人，请先移动',skill:k?k.name+' · '+(targets(state,u,k).length?(k.friend?'点击友军施放':'点击敌军施放'):'范围内无目标')+' · '+k.range+' 格':''};
+ '<div class="attributes"><span>'+(u.magic?'法攻 '+u.spell:'物攻 '+u.atk)+'</span><span>射程 '+u.range+'</span><span>移动 '+(u.step+(u.dash||0))+'</span><span style="color:#ffc26c">怒 '+u.rage+'</span></div>';
+ const hints={move:u.name+' · '+(risk(state,u.p)?'身处险地，移出红纹格':targets(state,u).some(v=>chain(u,v,null))?'点连携目标，增伤 40%':'速度 '+u.speed+' · 点击青色地格移动'),attack:targets(state,u).length?'点红圈敌人攻击，或选择战法':u.moved?'可使用战法、撤回或休整':'射程内无敌人，请先移动',skill:k?k.name+' · '+(targets(state,u,k).length?(k.friend?'点击友军施放':'点击敌军施放'):'范围内无目标')+' · '+k.range+' 格':''};
  set('hint',player?hints[mode]:'敌军正在行动…');
  $('actions').innerHTML=[[u.moved?'back':'move',u.moved?'撤回':'移动'],['attack','攻击'],['skill',u.rage===100&&level(u.xp)>=5?'必杀':'战法'],['rest','休整']].map(([id,n],i)=>
  '<button class="command '+(mode===id&&player?'on':'')+'" data-c="'+id+'" '+(!player||busy?'disabled':'')+'><small>'+(i+1)+'</small><i>'+icon(id)+'</i>'+n+'</button>').join('');
@@ -784,8 +898,11 @@ function info(p){
   if(targets(state,u,k).includes(v))str+='<br>'+(k?k.name:'普通攻击')+' · '+(k?.friend?'治疗':magicHit(u,k)?'法伤':'物伤')+' '+damage(u,v,k)+' · 波及 '+victims(state,u,v,k).length+' 人';
   else if(!v.ally)str+='<br>距离 '+dist(u.p,p)+' 格';
   else str+='<br>等级 '+level(v.xp)+(v.done?' · 已行动':'');
+  if(v.mark)str+='<br>已中'+v.mark+'攻 · 接'+(v.mark==='武'?'法':'武')+'攻连携 +40%';
   return str;
  }
+ if(!state.secret&&state.round<=2&&p===trick(state)[0])return trick(state)[1]+' · '+trick(state)[2];
+ if(risk(state,p))return '回合末受击 · 损失 '+(state.hard?45:30)+'% 最大气血';
  if(stage().rocks.includes(p))return terrainNames[propAt(p)]+' · 无法通过';
  if(stage().flag===p)return '救援目标 · 抵达此处获胜';
  if(state.wine.includes(p))return '烈酒 · 气血 +60，法力 +40';
@@ -804,6 +921,10 @@ $('actions').onpointerover=e=>{
  const u=active();tooltip(el,{move:'选择青色地格，移动后仍能攻击',back:'撤回本次移动',attack:'普通攻击 · 射程 '+u.range+' 格',skill:'选择战法或必杀技',rest:'恢复 30 气血、25 法力<br>下次行动前受到伤害减半，结束行动'}[el.dataset.c]);
 };
 $('actions').onpointerout=clearTip;
+function burst(p,ultimate){
+ const ring=document.createElement('div');ring.className='burst'+(ultimate?' special':'');
+ ring.style.cssText=place(p);$('effects').append(ring);setTimeout(()=>ring.remove(),730);
+}
 function fx(p,msg,slash=false){
  const el=document.createElement('div');el.className=slash?'slash':'fx';el.style.cssText=place(p);el.style.zIndex=110;el.textContent=msg;$('effects').append(el);setTimeout(()=>el.remove(),1000);
 }
@@ -813,21 +934,23 @@ async function walk(u,route){
   el.style.cssText=place(p,1)+';transition-duration:'+(fast?70:155)+'ms';audio('step');await wait(164);
  }
  const pickup=arrive(state,u,route.at(-1));
- if(pickup){audio('heal');fx(u.p,pickup);if(pickup!=='饮酒')toast('开箱获得 '+gearLabel(state.found.at(-1))+' · 通关入库')}
+ if(pickup){if(pickup==='奇谋')burst(u.p,true);audio('heal');fx(u.p,pickup);if(pickup==='奇谋')toast(trick(state)[1]+' · '+trick(state)[2]+' · 军令 +2',2800);else if(pickup!=='饮酒')toast('开箱获得 '+gearLabel(state.found.at(-1))+' · 通关入库')}
 }
 async function fight(u,v,k){
  const el=$('u'+u.id),r=el.getBoundingClientRect(),q=$('u'+v.id).getBoundingClientRect();
  el.animate([{translate:'0px'},{translate:(q.left-r.left)*.24+'px '+(q.top-r.top)*.24+'px'},{translate:'0px'}],{duration:fast?125:290});
- const before=u.xp;
+ const before=u.xp,linked=victims(state,u,v,k).filter(w=>chain(u,w,k)),charging=state.warning?.length&&chief(state);
  if(k)toast(u.name+' · '+k.name,900);
  await wait(130);audio(k?.friend?'heal':k?'skill':'hit');
  for(const {victim:w,n} of strike(state,u,v,k)){
   const target=$('u'+w.id);target.classList.add('hit');target.querySelector('.hp b').style.width=w.hp/w.max*100+'%';
-  if(!k?.friend)fx(w.p,'',true);fx(w.p,k?.friend?'+'+Math.abs(n):'−'+n);
+  if(!k?.friend)fx(w.p,'',true);
+  if(linked.includes(w)||k?.ult)burst(w.p,!!k?.ult);
+  fx(w.p,k?.friend?'+'+Math.abs(n):(linked.includes(w)?'连携 ':'')+'−'+n);
   if(!w.hp)target.animate([{opacity:1},{opacity:0}],{duration:fast?136:325,fill:'forwards'});
  }
  await wait(410);
- if(u.ally)toast(u.name+'　经验 +'+(u.xp-before)+(level(before)<level(u.xp)?'　升至 '+level(u.xp)+' 级！':''),1150);
+ if(u.ally)toast((charging&&!state.warning?.length?'打断成功！ ':linked.length?'武法连携！ ':'')+u.name+'　经验 +'+(u.xp-before)+(level(before)<level(u.xp)?'　升至 '+level(u.xp)+' 级！':''),1150);
 }
 function finish(){
  if(!check(state))return false;
@@ -839,8 +962,15 @@ async function advance(skip=false){
  while(!finish()){
   const u=initiative(state)[0];
   if(!u){
-   newTurn(state);skip=false;
-   if(!state.result){audio('turn');toast(state.round===3&&stage().wave.length?'援军抵达！':'第 '+state.round+' 回合',850)}
+   if(state.warning?.length&&chief(state)){
+    const hits=volley(state);
+    toast(trick(state)[3]+(hits.length?' · '+hits.length+' 人受击':' · 全员避开！'),1050);
+    for(const [p,n] of hits){burst(p,false);fx(p,'−'+n)}
+    board();await wait(850);
+    if(finish())return;
+   }
+   const incoming=state.wave.length;newTurn(state);skip=false;
+   if(!state.result){audio('turn');toast(state.round===3&&incoming?'援军抵达！':'第 '+state.round+' 回合',850)}
    continue;
   }
   if(u.ally){
@@ -871,6 +1001,7 @@ async function selectCell(p){
   mode=v.moved?'attack':'move';audio();render();return;
  }
  const route=paths(state,u).get(p);
+ if(!route&&!state.secret&&state.round<=2&&p===trick(state)[0])return story();
  if(mode==='move'&&route?.length){
   busy=true;undo=copy(state);hud();await walk(u,route);mode='attack';busy=false;
   if(!finish()){render();save()}
@@ -900,6 +1031,37 @@ function show(title,body,buttons=[],locked=false){
 }
 dialog.oncancel=e=>{if($('close').hidden)e.preventDefault()};
 $('close').onclick=()=>dialog.close();
+
+function mission(s){
+ const [p,title,desc,attack]=trick(s);
+ const boss=chief(s);
+ return '<section><b>◆ '+title+'　'+(s.secret?'已完成':s.round<=2?'第 2 回合结束前':'已错过')+'</b><br>停在金色「计」格。'+desc+'，军令 +2。过关后参战好汉额外获得 30 经验。</section>'+
+ (boss&&s.warning?.length?'<section><b>'+boss.name+' · '+attack+'</b><br>回合末，红纹格内的好汉损失 '+(s.hard?45:30)+'% 最大气血。离开红纹格、休整减伤，或再命中首领 '+(s.need-s.breaks)+' 次打断。</section>':'')+
+ '<section>★ 通关　★ 完成奇谋　★ 全员存活且在 '+par[s.ch]+' 回合内取胜</section>';
+}
+function tacticsHud(){
+ const s=state,a=trick(s),danger=chief(s)&&s.warning?.length;
+ $('orders').innerHTML='<b>军令 '+(s.seals||0)+'/6　'+(s.issued===s.round?'已用':'施策 ›')+'</b><span>'+(s.secret?'✓ ':s.round<=2?'◆ ':'× ')+a[1]+(s.secret?'':s.round<=2?' · 限两回合':' · 错过')+'</span>';
+ $('alarm').innerHTML=danger?'<b>'+a[3]+'</b>　回合末避开红纹格<br>再命中'+chief(s).name+' '+(s.need-s.breaks)+' 次打断':'本轮无蓄力攻势';
+ $('alarm').className=danger?'armed':'';
+}
+function orderBook(){
+ if(!can())return;
+ const s=state,u=active(),used=s.issued===s.round,done=team(s).filter(v=>v.done);
+ const cast=(id,v)=>{
+  if(!issue(s,id,v))return;
+  undo=null;mode='move';save();render();audio('skill');
+  fx(v.p,['疾行','铁壁','再起'][id]);toast(['再选青格移动，步数 +3','全军进入防守','已重返行动队列，当前仍是'+u.name][id]);
+ };
+ show('军令 · '+s.seals+' / 6','<p>同一回合用物攻和法攻交替命中同一敌人，后手伤害 +40%，怒气 +15。每次连携、击退或打断各得 1 枚军令。</p><b>'+(used?'本回合已施策':'每回合一次，不占行动。施策后无法撤回此前移动。')+'</b>',[
+ ['疾行 · 1　'+u.name+'可重新移动，步数 +3',()=>cast(0,u),false,used||s.seals<1||u.root],
+ ['铁壁 · 2　全队减伤一半至下次行动',()=>cast(1,u),false,used||s.seals<2],
+ ['再起 · 3　已行动的好汉再动一次，怒气 +25',()=>show('再起 · 选择好汉','<p>当前好汉行动完毕后，依速度排入队列。</p>',done.map(v=>[v.name+'　速度 '+v.speed,()=>cast(2,v)])),true,used||s.seals<3||!done.length],
+ ['查看本关奇谋与星级',story]
+ ]);
+}
+$('orders').onclick=orderBook;
+$('alarm').onclick=()=>{if(can())story()};
 </script>
 <script>'use strict';
 let focusId=0;
@@ -941,16 +1103,16 @@ function camp(){
  const c=campaign,a=current(),ids=unlocked(c),picked=c.party.includes(focusId),full=c.party.length===5;
  const scroll=$('cards')?.scrollTop||0;
  $('camp').setAttribute('data-field',a.map);
- $('camp').innerHTML='<div class="vista"><div class="heroInk"></div><div class="nav"><div class="logo">水浒战棋 <small>聚义</small></div><div class="navlinks"><button data-do="road">'+iconText('flag','章回')+'</button><button data-do="help">'+iconText('help','玩法')+'</button><button data-do="saves">'+iconText('save','存读档')+'</button></div></div>'+
+ $('camp').innerHTML='<div class="vista"><div class="heroInk"></div><div class="nav"><div class="logo">水浒战棋 <small>奇谋</small></div><div class="navlinks"><button data-do="road">'+iconText('flag','章回')+'</button><button data-do="help">'+iconText('help','玩法')+'</button><button data-do="saves">'+iconText('save','存读档')+'</button></div></div>'+
  '<div class="storyhead"><div class="slogan">'+(c.complete?'十回全胜':chapterNo(c.ch))+'</div><h1>'+(c.complete?'义聚梁山':a.title)+'</h1></div><p class="intro">'+(c.complete?a.win:a.story)+'</p>'+
  '<div class="brief">'+iconText('flag',a.limit+' 回合内'+a.goal)+'<span>敌军 '+(a.enemy.length+a.wave.length)+'</span><span>酒坛 '+a.wine.length+'</span><span>宝箱 '+chestCount(a)+'</span></div></div>'+
- '<div class="campBody"><div class="roll"><div class="rollHead"><b>点将台</b><span>已聚义 '+ids.length+' / 13</span><span>点击勾选框调整阵容</span></div>'+
+ '<button class="quest" data-do="briefing"><b>◆ 限时奇谋　'+tricks[c.ch][1]+'</b><span>'+tricks[c.ch][2]+'</span><em>战术详解 ›</em></button><div class="campBody"><div class="roll"><div class="rollHead"><b>点将台</b><span>已聚义 '+ids.length+' / 13</span><span>点击勾选框调整阵容</span></div>'+
  '<div id="cards">'+ids.map(id=>{
   const h=heroes[id],p=c.party.includes(id);
   return '<div class="card '+(id===focusId?'focus ':'')+(p?'in':'')+'"><button class="look" data-focus="'+id+'">'+figure(h.type)+'<div><small>'+h.role+'</small><strong>'+h.name+'</strong><span>Lv. '+level(c.xp[id])+'</span></div></button><button class="check" data-toggle="'+id+'" aria-label="'+(p?'撤下':'上阵')+h.name+'" aria-pressed="'+p+'">'+(p?'✓':'+')+'</button></div>';
  }).join('')+'</div><div class="next"><span>过关奖励　'+gearLabel(loot(c.ch,0))+'</span><span>'+(a.join!=null?'招募 · '+heroes[a.join].name:'全员获得经验')+'</span></div></div>'+
  '<div class="detail">'+profile(focusId)+'<button class="toggle" data-toggle="'+focusId+'">'+(picked?'撤下'+heroes[focusId].name:full?'阵容已满，先撤下一人':'上阵'+heroes[focusId].name)+'</button></div></div>'+
- '<div class="march"><div class="lineup"><div>出战阵容　<b>'+c.party.length+' / 5</b></div>'+Array.from({length:5},(_,n)=>{const id=c.party[n];return id==null?'<span class="empty">＋</span>':'<button data-toggle="'+id+'" title="撤下'+heroes[id].name+'">'+figure(heroes[id].type)+'</button>'}).join('')+'</div><button id="deploy" data-do="go" '+(!c.party.length&&!c.complete?'disabled':'')+'>'+seal+(c.complete?'再启征程':'出　征')+'</button></div>';
+ '<div class="march"><div class="lineup"><div>出战阵容　<b>'+c.party.length+' / 5</b></div>'+Array.from({length:5},(_,n)=>{const id=c.party[n];return id==null?'<span class="empty">＋</span>':'<button data-toggle="'+id+'" title="撤下'+heroes[id].name+'">'+figure(heroes[id].type)+'</button>'}).join('')+'</div><button data-do="difficulty" class="difficulty">'+(c.hard?'险境':'常规')+' ▾</button><button id="deploy" data-do="go" '+(!c.party.length&&!c.complete?'disabled':'')+'>'+seal+(c.complete?'再启征程':'出　征')+'</button></div>';
  $('cards').scrollTop=scroll;
 }
 function enterBattle(){
@@ -958,26 +1120,26 @@ function enterBattle(){
  state=start(campaign);if(!state)return;
  mode='move';phase='player';busy=false;undo=null;
  save();display();audio('turn');
- if(stage().wave.length)toast('第三回合将出现 '+state.wave.length+' 名援军',2200);
+ if(!state.ch)toast('林冲身处险地 · 试着让他移动到金色「计」格',3300);else if(stage().wave.length)toast('第三回合将出现 '+state.wave.length+' 名援军',2200);
 }
 function display(){
  if(!state)return camp();
  $('game').hidden=false;$('camp').hidden=true;$('effects').innerHTML='';
  if(state.result){render();outcome();return}
- if(undo){render();return}
+ if(undo||state.pinned===state.sel){mode=active().moved?'attack':'move';render();return}
  return advance();
 }
 function backToCamp(){
  campaign.battle=state=null;phase='player';busy=false;undo=null;focusId=campaign.party[0]??0;save();camp();
 }
 function road(){
- show('梁山十回','<div class="road">'+chapters.map((a,i)=>'<p><b>'+chapterNo(i)+'　'+a.title+'</b><span>'+(campaign.history[i]?campaign.history[i].round+' 回合过关':i===campaign.ch?'当前关卡':a.join!=null?'招募 '+heroes[a.join].name:'待挑战')+'</span></p>').join('')+'</div><section>战役据《水浒传》章回改编，人物可跨章出战。<br>已获加成　'+(campaign.boons.map(i=>perkNames[i]).join('、')||'无')+'</section>',[['重新启程',reset]]);
+ show('梁山十回','<div class="road">'+chapters.map((a,i)=>'<p><b>'+chapterNo(i)+'　'+a.title+'</b><span>'+(campaign.history[i]?(campaign.history[i].hard?'险境 ':'')+'★'.repeat(campaign.history[i].stars||1)+'　'+campaign.history[i].round+' 回合':i===campaign.ch?'当前关卡':a.join!=null?'招募 '+heroes[a.join].name:'待挑战')+'</span></p>').join('')+'</div><section>战役据《水浒传》章回改编，人物可跨章出战。<br>已获加成　'+(campaign.boons.map(i=>perkNames[i]).join('、')||'无')+'</section>',[['重新启程',reset]]);
 }
 symbols.save='<path d="M5 4h18l5 5v19H5zM10 4v9h12V4M10 28V18h13v10M18 7v3"/>';
 $('camp').onclick=e=>{
  const b=e.target.closest('button');if(!b||dialog.open)return;
  const d=b.dataset;audio();
- if(d.do)return ({road,help,saves,go:enterBattle})[d.do]();
+ if(d.do)return ({difficulty,briefing,road,help,saves,go:enterBattle})[d.do]();
  if(d.gear!=null)return armory(+d.gear);
  if(d.focus!=null)focusId=+d.focus;
  if(d.toggle!=null){
@@ -990,21 +1152,32 @@ $('camp').onclick=e=>{
  camp();
  if(d.focus!=null&&window.innerWidth<=740)document.querySelector('.detail').scrollIntoView({behavior:'smooth',block:'nearest'});
 };
+function difficulty(){
+ const choose=hard=>{campaign.hard=hard;save();camp()};
+ show('选择难度','<p>可在每次出征前切换，战绩会标注险境胜利。</p>',[
+ ['常规 · 蓄力命中损失 30% 气血，命中两次打断',()=>choose(false),!campaign.hard],
+ ['险境 · 敌军更强，蓄力伤害 45%，需三次命中打断',()=>choose(true),!!campaign.hard]]);
+}
+function briefing(){
+ const a=current(),t=tricks[a.map];
+ show(a.title+' · 战前锦囊','<b>◆ '+t[1]+'</b><p>前两回合内停在金色「计」格，'+t[2]+'，军令 +2。通关后参战好汉额外获得 30 经验。</p><section><b>'+a.boss+' · '+t[3]+'</b><br>红纹格会在回合末受击，离开危险区或集火首领打断。休整可减半伤害。</section><section><b>武法连携</b><br>同回合交替使用物攻、法攻打同一敌人，后手增伤 40%。点击军令可疾行、全队防守或再动。</section><p>三星条件　通关、完成奇谋、全员存活且 '+par[a.map]+' 回合内取胜。</p>');
+}
 function story(){
  const a=stage();
- show(a.title,'<p>'+a.story+'</p><section><b>'+a.place+'</b>　'+a.advice+'</section><section><b>胜利条件</b>　'+a.limit+' 回合内'+a.goal+'。<br><b>失败条件</b>　全员倒下或超过回合上限。</section><p>剩余酒坛 '+state.wine.length+'　宝箱 '+state.chests.length+(state.wave.length?'　第三回合援军 '+state.wave.length+' 人':'')+'</p><p>已开宝箱　'+(state.found.map(g=>g.name).join('、')||'无')+'</p>');
+ show(a.title,mission(state)+'<p>'+a.story+'</p><section><b>'+a.place+'</b>　'+a.advice+'</section><section><b>胜利条件</b>　'+a.limit+' 回合内'+a.goal+'。<br><b>失败条件</b>　全员倒下或超过回合上限。</section><p>剩余酒坛 '+state.wine.length+'　宝箱 '+state.chests.length+(state.wave.length?'　第三回合援军 '+state.wave.length+' 人':'')+'</p><p>已开宝箱　'+(state.found.map(g=>g.name).join('、')||'无')+'</p>');
 }
 function outcome(){
  const s=state,a=stage();
  if(s.result==='lost')return show('兵败再战','<p>'+(!team(s).length?'好汉们已无力再战。':'超过本关回合上限。')+'本次战斗经验与宝箱将重置。</p>',[['调整阵容',backToCamp,true],['原阵重战',()=>{backToCamp();enterBattle()}],['读取存档',saves]],true);
  const after=i=>{claim(campaign,i);backToCamp();if(campaign.complete)road();else toast('已入库 · 点击武将的装备栏换装',2600)};
- const text='<p>'+a.win+'</p><section><b>战利品　</b>'+[loot(s.ch,0),...s.found].map(gearLabel).join('、')+'</section>'+
+ const xp=s.secret?70:40;
+ const text='<div class="stars">'+('★'.repeat(medals(s))+'☆'.repeat(3-medals(s)))+'</div><p class="center">'+(s.hard?'险境 · ':'')+(s.secret?trick(s)[1]+' ✓':'未完成奇谋')+'　'+(medals(s)>1+Number(!!s.secret)?'全员速胜 ✓':'速胜未达成')+'</p><p>'+a.win+'</p><section><b>战利品　</b>'+[loot(s.ch,0),...s.found].map(gearLabel).join('、')+'</section>'+
  (a.join!=null?'<p class="join">'+figure(heroes[a.join].type)+'　'+heroes[a.join].name+' 加入队伍 · Lv.'+level((s.ch+1)*85)+'</p>':'')+
- '<section>参战奖励 +40 经验，留守 +25 经验<br>'+s.units.filter(u=>u.ally).map(u=>u.name+'　+'+(u.xp-campaign.xp[u.hero]+40)+' 经验　Lv.'+level(campaign.xp[u.hero])+' → '+level(u.xp+40)).join('<br>')+'</section>';
+ '<section>参战奖励 +'+xp+' 经验，留守 +25 经验<br>'+s.units.filter(u=>u.ally).map(u=>u.name+'　+'+(u.xp-campaign.xp[u.hero]+xp)+' 经验　Lv.'+level(campaign.xp[u.hero])+' → '+level(u.xp+xp)).join('<br>')+'</section>';
  show(s.ch===9?'十回告捷':'此战告捷',text+(s.ch!==9?'<p>选择一项全军加成，领取战利品并回营。</p>':''),s.ch===9?[['回营查看战绩',()=>after(0),true]]:perkNames.map((n,i)=>[n,()=>after(i),false,i===2&&campaign.boons.filter(b=>b===2).length>=2]),true);
 }
 function help(){
- show('行军要诀','<p><b>点将</b>　勾选 1 至 5 人出战。点击人物查看属性，再点武器或防具栏换装。战斗胜利后，宝箱和奖励一起入库。</p><p><b>走格</b>　回合内敌我按速度混排，同速按入场顺序。点右上行动顺序查看双方属性。轮到的好汉可点青色格移动。停在宝箱上开箱，酒坛恢复 60 气血、40 法力。出手前可以撤回移动。点左上角查看目标。</p><p><b>四维</b>　武力提高物攻和气血，智力提高法攻和法力。统率提高物防、法防。安道全、公孙胜、吴用和敌方妖术师打出法伤，其他人打出物伤。治疗取决于法攻。伤害按 100 ÷（100 ＋ 对应防御）折算。</p><p><b>战法</b>　点击范围内的敌人普攻，或从战法中选招再点目标。治疗、辅助请点友军。命中每人 +18 经验，击退另加 20，支援 +28。每 100 经验升级，气血 +9、攻击 +3，已学招式倍率提高 5 个百分点，最多提高 60。</p><p><b>必杀</b>　1、2、3 级各习得一招，5 级解锁必杀。攻击或支援 +35 怒，受击 +15，休整 +20，满 100 可施放必杀。</p><p><b>状态</b>　定身禁移动，眩晕跳过行动，虚弱攻击降低 35%，持续一次行动阶段。勇提升 40% 攻击至下一回合结束前，守减伤一半至自身下次行动。敌方妖术师会施加虚弱。</p><p><b>休整</b>　回复 30 气血和 25 法力并防守。提前结束回合将让余下队员休整。键盘 1–4 选择指令，空格结束回合。</p><p>每次操作后自动保存，敌方行动期间刷新将返回上一个我方存档点。换设备前请导出存档。</p>');
+ show('行军要诀','<p><b>奇谋</b>　两回合内停在「计」格可发动本关奇谋。回合末避开红纹格，或集火首领打断。点击蓄力提示查看详情。</p><p><b>军令</b>　同一回合攻击同一个敌人，武接法或法接武可增伤 40%，额外获得 15 怒气。连携、击退、打断各得 1 枚军令，最多存 6 枚。每回合可施策一次。</p><p><b>点将</b>　勾选 1 至 5 人出战。点击人物查看属性，再点武器或防具栏换装。战斗胜利后，宝箱和奖励一起入库。</p><p><b>走格</b>　回合内敌我按速度混排，同速按入场顺序。点右上行动顺序查看双方属性。轮到的好汉可点青色格移动。停在宝箱上开箱，酒坛恢复 60 气血、40 法力。出手前可以撤回移动。点左上角查看目标。</p><p><b>四维</b>　武力提高物攻和气血，智力提高法攻和法力。统率提高物防、法防。安道全、公孙胜、吴用和敌方妖术师打出法伤，其他人打出物伤。治疗取决于法攻。伤害按 100 ÷（100 ＋ 对应防御）折算。</p><p><b>战法</b>　点击范围内的敌人普攻，或从战法中选招再点目标。治疗、辅助请点友军。命中每人 +18 经验，击退另加 20，支援 +28。每 100 经验升级，气血 +9、攻击 +3，已学招式倍率提高 5 个百分点，最多提高 60。</p><p><b>必杀</b>　1、2、3 级各习得一招，5 级解锁必杀。攻击或支援 +35 怒，受击 +15，休整 +20，满 100 可施放必杀。</p><p><b>状态</b>　定身禁移动，眩晕跳过行动，虚弱攻击降低 35%，持续一次行动阶段。勇提升 40% 攻击至下一回合结束前，守减伤一半至自身下次行动。敌方妖术师会施加虚弱。</p><p><b>休整</b>　回复 30 气血和 25 法力并防守。提前结束回合将让余下队员休整。键盘 1–4 选择指令，空格结束回合。</p><p>每次操作后自动保存，敌方行动期间刷新将返回上一个我方存档点。换设备前请导出存档。</p>');
 }
 function roster(){const u=active();show('武将详情',profile(u.hero,u)+'<p>战场状态　'+(statusOf(u)||'正常')+'</p>')}
 function report(){show('战　报','<div style="max-height:55dvh;overflow:auto">'+state.log.map(l=>'<p>'+l+'</p>').join('')+'</div>',[['返回',menu]])}
@@ -1036,6 +1209,7 @@ document.onkeydown=e=>{
 function valid(d){
  try{
  const c=d.campaign,num=(n,max=100000)=>Number.isInteger(n)&&n>=0&&n<=max;
+ if(!Array.isArray(c.history)||c.history.some(h=>h.stars!=null&&!num(h.stars,3)))return false;
  if(![2,3].includes(c.version)||!num(c.ch,9)||typeof c.complete!=='boolean'||!Array.isArray(c.history)||c.history.length!==(c.complete?10:c.ch)||!c.history.every(a=>num(a.round,16)&&num(a.boxes,3)&&num(a.alive,5))||!Array.isArray(c.boons)||c.boons.length!==c.history.length||!c.boons.every(i=>num(i,2)))return false;
  const ids=unlocked(c);
  if(!Array.isArray(c.party)||c.party.length>5||!c.party.every(id=>ids.includes(id))||new Set(c.party).size!==c.party.length||!Array.isArray(c.xp)||c.xp.length!==13||!c.xp.every(n=>num(n)))return false;
@@ -1050,6 +1224,8 @@ function valid(d){
   if(!s.units.every((u,id)=>u.id===id&&cells.includes(u.p)&&[u.atk,u.hp,u.max,u.step,u.range,u.type].every(n=>num(n))&&u.hp<=u.max&&typeof u.name==='string'&&!/[<>&"']/.test(u.name)&&
    (u.ally===true?c.party[id]===u.hero&&u.name===heroes[u.hero].name&&u.title===heroes[u.hero].title&&num(u.xp)&&num(u.mp,180)&&num(u.rage,100):u.ally===false&&[3,4,5,16,17].includes(u.type))))return false;
   if(c.version===3&&!s.units.every(u=>[u.force,u.intel,u.speed,u.lead,u.spell,u.ward,u.def,u.maxMp,u.mp].every(n=>num(n))&&u.mp<=u.maxMp))return false;
+  if(s.units.some(u=>u.mark!=null&&!['武','法'].includes(u.mark)))return false;
+  if(s.seals!=null&&(!num(s.seals,6)||!Array.isArray(s.warning)||!s.warning.every(p=>cells.includes(p))||!num(s.breaks,3)||![2,3].includes(s.need)))return false;
   if(!s.result&&!ready(s).includes(s.units[s.sel]))return false;
  }
  return !d.undo||!!c.battle;
@@ -1066,6 +1242,7 @@ function loadGame(d){
    Object.assign(u,base,{mp:base.maxMp,hp:Math.min(u.hp,base.max)});
   }}
  }
+ for(const b of [state,undo])if(b&&b.seals==null){b.seals=1;b.warning=[];b.need=2;b.breaks=0}
  phase='player';mode=undo?'attack':'move';busy=false;save();display();
 }
 function download(){
