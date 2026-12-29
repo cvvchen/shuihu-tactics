@@ -395,6 +395,25 @@ dialog .inner{padding-bottom:24px}
 @media(max-aspect-ratio:11/10){#quick{top:15rem;font-size:1.8rem}}
 @media(max-aspect-ratio:4/5){#quick{top:23rem;right:4rem;font-size:2.85rem}}
 @media(max-width:520px){.rollHead{gap:.45em}.quickCamp{font-size:12px;padding:.4em}.rollHead b{font-size:1.4em}}
+footer:has(#watchbar:not([hidden])) :is(.control,.finish){display:none}
+#watchbar{width:56rem;display:grid;gap:.65rem;font-size:1.2rem;pointer-events:auto}
+.playline,.playkeys{display:flex;align-items:center;gap:.55em}
+.playline strong{color:#8bf4d6;white-space:nowrap}
+#playnote{color:#f6db9f;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
+.playkeys button{flex:1 0 auto;border:1px solid #987b50;border-radius:5px;padding:.78em .35em;background:linear-gradient(#364039,#222d29);color:#fff1cc;white-space:nowrap}
+.playkeys button:disabled{opacity:.45}
+#pauseRun{background:#206258;border-color:#9bdbc6}
+#pauseRun.resume{background:#934124;border-color:#ffc479}
+#leaveRun{color:#ffbea4}
+#chainRun[aria-pressed=true]{color:#87f4de}
+@media(max-aspect-ratio:3/2){#watchbar{font-size:1.38rem}}
+@media(max-aspect-ratio:11/10){#watchbar{font-size:1.56rem;width:53rem}.playkeys{gap:.32em}}
+@media(max-aspect-ratio:4/5){
+ #watchbar{position:absolute;bottom:1.8rem;left:3%;width:94%;gap:1.4rem;font-size:3rem}
+ .playkeys{display:grid;grid-template-columns:1fr 1fr 1fr;gap:1rem}
+ .playkeys button{padding:.5em .2em}
+ #game:has(#watchbar:not([hidden])) #stats{width:60rem;left:33rem;top:2rem}
+}
 </style>
 </head>
 <body>
@@ -427,6 +446,10 @@ dialog .inner{padding-bottom:24px}
 <div id="stats"></div>
 <div class="control"><div id="hint"></div><div id="actions"></div></div>
 <div class="finish"><div id="count"></div><button id="end"><i></i><b>结束回合</b></button></div>
+<div id="watchbar" hidden>
+ <div class="playline"><strong id="playstate"></strong><span id="playnote"></span></div>
+ <div class="playkeys"><button id="pauseRun" aria-keyshortcuts="Space">暂停</button><button id="stepRun">单步</button><button id="rateRun">1×</button><button id="chainRun">连闯开</button><button id="takeRun">手动接管</button><button id="leaveRun">退出测试</button></div>
+</div>
 </footer>
 </main>
 <div id="toast" aria-live="polite"></div><dialog id="modal"><div class="inner"><button id="close" aria-label="关闭">×</button><div id="content"></div></div></dialog>
@@ -796,7 +819,8 @@ function audio(kind='click'){
   osc.connect(gain);gain.connect(ctx.destination);osc.start();osc.stop(t+len);
  }catch{}
 }
-const wait=n=>new Promise(resolve=>setTimeout(resolve,n/(fast?2.35:1)));
+let playback=null;
+const wait=n=>playback?playDelay(playback,n):new Promise(resolve=>setTimeout(resolve,n/(fast?2.35:1)));
 const active=()=>state.units[state.sel],stage=()=>chapters[state.ch],can=()=>state&&!busy&&!state.result&&!$('modal').open&&phase==='player';
 const pos=p=>[(x(p)+y(p)+1)*100/span,(cols+y(p)-x(p))*100/span];
 function place(p,delta=0){const [a,b]=pos(p);return 'left:'+a+'%;top:'+(b+delta)+'%;z-index:'+Math.floor(b)}
@@ -871,7 +895,7 @@ function orderPanel(){
  show('行动顺序','<p class="center">按速度从高到低，同速时按入场顺序。</p><div class="orderList">'+list.map((u,i)=>'<section class="book">'+figure(costume(u))+'<div><b class="'+(u.ally?'friend':'hostile')+'">'+(u.done?'已动':i===0?'当前':i+1)+' · '+u.name+'　'+(u.magic?'法术':'物理')+'</b><br>'+ranks(u)+'<br>'+powerText(u)+'<br>气血 '+u.hp+'/'+u.max+'　法力 '+u.mp+'/'+u.maxMp+'</div></section>').join('')+'</div>');
 }
 function hud(){
- $('quick').textContent=trial?'测试中 · T':'快速测试 · T';$('quick').disabled=busy;
+ $('quick').hidden=!!playback;$('quick').textContent=trial?'测试中 · T':'快速测试 · T';$('quick').disabled=busy;
  const u=active(),c=stage(),player=phase==='player',k=tactic();
  $('land').setAttribute('data-field',c.map);
  set('number','第'+numerals[state.ch]+'回');set('title',c.title);
@@ -891,7 +915,7 @@ function hud(){
  $('count').innerHTML=player?'可行动 <b>'+ready(state).length+'</b> / '+team(state).length+' 人':'敌军剩余 '+team(state,false).length+' 人';
  $('end').disabled=busy||!player;
 }
-function render(){clearTip();board();hud()}
+function render(){clearTip();board();hud();if(playback)playHud()}
 function clearTip(){set('tip','');document.querySelectorAll('.route').forEach(el=>el.classList.remove('route'))}
 function tooltip(el,html){
  if(!html)return;
@@ -939,14 +963,14 @@ function fx(p,msg,slash=false){
 async function walk(u,route){
  const el=$('u'+u.id);
  for(const p of route){
-  el.style.cssText=place(p,1)+';transition-duration:'+(fast?70:155)+'ms';audio('step');await wait(164);
+  el.style.cssText=place(p,1)+';transition-duration:'+(playback?155/playback.rate:fast?70:155)+'ms';audio('step');await wait(164);
  }
  const pickup=arrive(state,u,route.at(-1));
  if(pickup){if(pickup==='奇谋')burst(u.p,true);audio('heal');fx(u.p,pickup);if(pickup==='奇谋')toast(trick(state)[1]+' · '+trick(state)[2]+' · 军令 +2',2800);else if(pickup!=='饮酒')toast('开箱获得 '+gearLabel(state.found.at(-1))+' · 通关入库')}
 }
 async function fight(u,v,k){
  const el=$('u'+u.id),r=el.getBoundingClientRect(),q=$('u'+v.id).getBoundingClientRect();
- el.animate([{translate:'0px'},{translate:(q.left-r.left)*.24+'px '+(q.top-r.top)*.24+'px'},{translate:'0px'}],{duration:fast?125:290});
+ el.animate([{translate:'0px'},{translate:(q.left-r.left)*.24+'px '+(q.top-r.top)*.24+'px'},{translate:'0px'}],{duration:playback?290/playback.rate:fast?125:290});
  const before=u.xp,linked=victims(state,u,v,k).filter(w=>chain(u,w,k)),charging=state.warning?.length&&chief(state);
  if(k)toast(u.name+' · '+k.name,900);
  await wait(130);audio(k?.friend?'heal':k?'skill':'hit');
@@ -955,7 +979,7 @@ async function fight(u,v,k){
   if(!k?.friend)fx(w.p,'',true);
   if(linked.includes(w)||k?.ult)burst(w.p,!!k?.ult);
   fx(w.p,k?.friend?'+'+Math.abs(n):(linked.includes(w)?'连携 ':'')+'−'+n);
-  if(!w.hp)target.animate([{opacity:1},{opacity:0}],{duration:fast?136:325,fill:'forwards'});
+  if(!w.hp)target.animate([{opacity:1},{opacity:0}],{duration:playback?325/playback.rate:fast?136:325,fill:'forwards'});
  }
  await wait(410);
  if(u.ally)toast((charging&&!state.warning?.length?'打断成功！ ':linked.length?'武法连携！ ':'')+u.name+'　经验 +'+(u.xp-before)+(level(before)<level(u.xp)?'　升至 '+level(u.xp)+' 级！':''),1150);
@@ -1212,6 +1236,10 @@ for(const [id,fn] of Object.entries({queue:orderPanel,help,menu,portrait:roster,
  $(id).onclick=()=>{if(can()){audio();fn()}};
 }
 document.onkeydown=e=>{
+ if(playback){
+  if(!e.altKey&&!e.ctrlKey&&!e.metaKey&&e.code==='Space'){e.preventDefault();if(!e.repeat)pauseRun()}
+  return;
+ }
  if(e.code==='KeyT'&&!e.altKey&&!e.metaKey&&!e.ctrlKey&&!e.repeat&&!dialog.open&&!busy){e.preventDefault();quickMenu();return}
  if(e.altKey||e.metaKey||e.ctrlKey||!can()||e.repeat)return;
  if(e.key==='Escape')command(active().moved?'back':'move');
@@ -1298,6 +1326,7 @@ function beginTrial(ch,setup=false,simulate=false){
  if(!simulate)return enterBattle();
  state=start(campaign);if(trial.power)refill();
  $('game').hidden=false;$('camp').hidden=true;$('effects').innerHTML='';
+ if(simulate==='live')return startPlayback();
  simulateBattle();
 }
 function stopTrial(){
@@ -1317,16 +1346,18 @@ function chooseTrial(){
 function quickMenu(){
  if(busy||dialog.open)return;
  const ch=campaign.ch;
- if(!trial)return show('快速测试','<p>'+chapterNo(ch)+' · '+current().title+'　'+(campaign.hard?'险境':'常规')+'</p><p>沿用出战阵容，从关卡开头试打。测试队伍按关卡配级，最低 5 级，全技能、满怒、6 枚军令，不带正式装备。按 T 返回测试面板。</p><b>临时演练不写入存档，退出后回到原进度。</b>',[
- ['立即试打本关',()=>beginTrial(ch),true],
- ['自动打完本关 · 查看战报',()=>beginTrial(ch,false,true)],
+ if(!trial)return show('快速测试','<p>'+chapterNo(ch)+' · '+current().title+'　'+(campaign.hard?'险境':'常规')+'</p><p>沿用出战阵容，从关卡开头试打。测试队伍按关卡配级，最低 5 级，全技能、满怒、6 枚军令，不带正式装备。观战时空格暂停，胜利后默认连闯。</p><b>临时演练不写入存档，退出后回到原进度。</b>',[
+ ['开始自动测试 · 观看战斗',()=>beginTrial(ch,false,'live'),true],
+ ['立即试打本关',()=>beginTrial(ch)],
+ ['立即结算本关 · 查看战报',()=>beginTrial(ch,false,true)],
  ['任选关卡与阵容',chooseTrial]]);
  const opts=state?[
- ['自动打完本关',()=>simulateBattle(),true],['自动推进一回合',()=>simulateBattle(true)],
+ ['开始自动测试 · 从此处继续',startPlayback,true],['立即结算本关',()=>simulateBattle()],['自动推进一回合',()=>simulateBattle(true)],
  ['回满气血、法力、怒气与军令',()=>{undo=null;refill();render();toast('全队已恢复')}],
  ['重新试打',enterTrialAgain],['重选阵容',backToCamp]
- ]:[['试打 · '+current().title,enterBattle,true, !campaign.party.length],
- ['自动打完本关',()=>beginTrial(ch,false,true),false,!campaign.party.length],
+ ]:[['开始自动测试 · 观看战斗',()=>beginTrial(ch,false,'live'),true,!campaign.party.length],
+ ['试打 · '+current().title,enterBattle,false, !campaign.party.length],
+ ['立即结算本关',()=>beginTrial(ch,false,true),false,!campaign.party.length],
  [trial.power?'切换为常规开局 · 按关配级，无满怒':'切换为全技能满怒开局',()=>{trial.power=!trial.power;beginTrial(ch,true)}]];
  show('测试中 · '+current().title,'<p>演练不存档。选关将重新开始测试。</p>',[...opts,['切换关卡',chooseTrial],['退出测试，返回正式进度',stopTrial]]);
 }
@@ -1338,7 +1369,7 @@ function trialResult(){
  ['再试一次',enterTrialAgain,true],['查看战报',()=>show('演练战报',s.log.map(t=>'<p>'+t+'</p>').join(''),[['返回',trialResult]],true)],['选择其他关卡',chooseResult],['退出测试，返回正式进度',stopTrial]],true);
 }
 function chooseResult(){backToCamp();chooseTrial()}
-function trialMove(s,u){
+function trialPlan(s,u){
  const a=chapters[s.ch],foes=team(s,false);
  let best=-Infinity,move;
  for(const [p,route] of paths(s,u)){
@@ -1357,6 +1388,10 @@ function trialMove(s,u){
    }
   }
  }
+ return move;
+}
+function trialMove(s,u){
+ const move=trialPlan(s,u);
  if(move.p!==u.p)arrive(s,u,move.p);
  if(check(s))return;
  if(move.id==null)rest(s,u);else strike(s,u,s.units[move.id],move.k);
@@ -1382,6 +1417,138 @@ function simulateBattle(single=false){
  }
  busy=false;phase='player';enemyId=-1;
  if(!finish()){render();toast('已推进至第 '+s.round+' 回合')}
+}
+
+// Only one delay can be pending. A stopped run must never resume into another battle.
+const cancelledRun=Symbol('cancelled');
+function playDelay(run,ms){
+ return new Promise((resolve,reject)=>{
+  let remaining=ms,token=0,handle,started,rate;
+  function schedule(){
+   if(handle!=null){
+    clearTimeout(handle);handle=null;
+    remaining=Math.max(0,remaining-(Date.now()-started)*rate);
+   }
+   const id=++token;
+   if(run!==playback){reject(cancelledRun);return}
+   if(run.paused)return;
+   rate=run.rate;started=Date.now();
+   handle=setTimeout(()=>{
+    if(token!==id)return;
+    run.wake=null;resolve();
+   },remaining/rate);
+  }
+  run.wake=schedule;schedule();
+ });
+}
+function playHud(){
+ const r=playback;
+ $('watchbar').hidden=!r;
+ if(!r)return;
+ set('playstate',r.paused?'已暂停':r.take?'等待我方行动':'自动测试 · '+chapterNo(state.ch));
+ set('playnote',r.note);
+ set('pauseRun',r.paused?'继续':'暂停');
+ $('pauseRun').classList.toggle('resume',r.paused);
+ set('rateRun',r.rate+'× 速度');
+ set('chainRun',r.chain?'连闯开':'连闯关');
+ $('chainRun').setAttribute('aria-pressed',r.chain);
+ $('takeRun').disabled=r.take||!!state.result;
+ $('stepRun').disabled=!r.paused||r.take;
+}
+function pauseRun(paused=!playback.paused){
+ const r=playback;
+ if(paused===r.paused)return;
+ r.paused=paused;r.step=false;
+ if(paused){
+  r.motion=($('board').getAnimations?.({subtree:true})||[]).filter(a=>a.playState==='running');
+  for(const a of r.motion)a.pause();
+ }else{
+  for(const a of r.motion||[])if(a.playState==='paused')a.play();
+  r.motion=[];
+ }
+ r.wake?.();playHud();
+}
+function endPlayback(){
+ const r=playback;playback=null;r.wake?.();busy=false;playHud();
+ $('quick').hidden=false;
+}
+$('pauseRun').onclick=()=>pauseRun();
+$('rateRun').onclick=()=>{
+ const r=playback;r.rate=r.rate===4?1:r.rate*2;r.wake?.();playHud();
+};
+$('chainRun').onclick=()=>{playback.chain=!playback.chain;playHud()};
+$('stepRun').onclick=()=>{pauseRun(false);playback.step=true};
+$('takeRun').onclick=()=>{playback.take=true;pauseRun(false);playHud()};
+$('leaveRun').onclick=()=>{endPlayback();stopTrial()};
+function startPlayback(){
+ if(!trial||!state||busy||playback)return;
+ const r=playback={rate:1,paused:false,chain:true,note:'空格暂停 · 每次单步完成一次出手'};
+ busy=true;mode='move';undo=null;clearTip();set('toast','');render();
+ r.task=runBattle(r).catch(err=>{
+  if(err===cancelledRun||playback!==r)return;
+  console.error(err);endPlayback();stopTrial();toast('自动测试中断，已恢复正式进度');
+ });
+ return r.task;
+}
+function handOver(u){
+ endPlayback();phase='player';state.sel=u.id;enemyId=-1;mode=u.moved?'attack':'move';
+ render();toast('已接管 · 按 T 可继续自动测试');
+}
+async function runBattle(r){
+ await wait(950);
+ for(;;){
+  if(check(state)){
+   if(state.result==='won'&&r.chain&&state.ch<9){
+    r.note=stage().title+' 告捷 · 即将进入下一关';render();await wait(2400);
+    if(r.chain){
+     campaign.battle=null;campaign.ch++;
+     campaign.xp.fill(Math.max(trial.power?400:0,campaign.ch*120));
+     state=start(campaign);if(trial.power)refill();
+     phase='player';enemyId=-1;$('effects').innerHTML='';
+     r.note=stage().title+' · '+stage().goal;render();await wait(1400);continue;
+    }
+   }
+   endPlayback();render();trialResult();return;
+  }
+  const u=initiative(state)[0];
+  if(!u){
+   if(state.warning?.length&&chief(state)){
+    r.note=trick(state)[3]+' · 回合末结算';playHud();await wait(540);
+    const hits=volley(state);
+    for(const [p,n] of hits){burst(p,false);fx(p,'−'+n)}
+    render();await wait(760);if(check(state))continue;
+   }
+   const reinforcements=state.wave.length;
+   newTurn(state);phase='player';enemyId=-1;
+   if(!state.result){
+    r.note='第 '+state.round+' 回合'+(state.round===3&&reinforcements?' · 援军抵达':'');
+    render();audio('turn');await wait(800);
+   }
+   continue;
+  }
+  if(u.ally){
+   state.sel=u.id;phase='player';enemyId=-1;
+   if(u.guardUntil<=state.round)u.guard=false;
+   if(r.take)return handOver(u);
+  }else{phase='enemy';enemyId=u.id}
+  const move=u.ally?trialPlan(state,u):enemyPlan(state,u);
+  const route=u.ally?paths(state,u).get(move.p):move.route;
+  const target=u.ally?state.units[move.id]:move.victim;
+  r.note=u.name+' · '+(u.stun?'眩晕':target?(move.k?.name||'普攻')+' → '+target.name:route.length?'移动':u.ally?'休整':'待命');
+  render();await wait(510);
+  if(r.take&&u.ally)return handOver(u);
+  if(route.length){
+   await walk(u,route);render();await wait(210);
+   if(check(state))continue;
+  }
+  if(r.take&&u.ally)return handOver(u);
+  if(u.stun)fx(u.p,'眩晕');
+  else if(target)await fight(u,target,move.k);
+  else if(u.ally){rest(state,u);fx(u.p,'休整')}
+  endAction(u);r.note=state.log[0];render();
+  if(r.step)pauseRun(true);
+  await wait(370);
+ }
 }
 
 const initial=read(key)??read('ls-tactics-ten-2');
