@@ -389,6 +389,12 @@ dialog .inner{padding-bottom:24px}
 .burst.special{width:13%;border-color:#ffe893;box-shadow:0 0 24px #f29726,inset 0 0 18px #fff8cf}
 @keyframes ripple{from{scale:.25;opacity:1}to{scale:1.45;opacity:0}}
 @media(prefers-reduced-motion:reduce){.burst{animation:none;display:none}}
+.quickCamp,#quick{border:1px solid #bf9b55;background:#183e38;color:#ffe2a3;border-radius:5px;letter-spacing:.06em;line-height:1.45}
+.quickCamp{margin-left:auto;padding:.36em .78em;font-size:.93em}
+#quick{position:absolute;right:2.4rem;top:10.1rem;font-size:1.1rem;padding:.38em .86em}
+@media(max-aspect-ratio:11/10){#quick{top:15rem;font-size:1.8rem}}
+@media(max-aspect-ratio:4/5){#quick{top:23rem;right:4rem;font-size:2.85rem}}
+@media(max-width:520px){.rollHead{gap:.45em}.quickCamp{font-size:12px;padding:.4em}.rollHead b{font-size:1.4em}}
 </style>
 </head>
 <body>
@@ -411,7 +417,7 @@ dialog .inner{padding-bottom:24px}
  <div class="objective"><i id="flag"></i><span id="goal"></span></div>
  </button>
  <div class="turn"><svg class="paint"><use href="#brush"/></svg><div id="round"></div><span id="side"></span></div>
- <button id="queue" title="查看双方行动顺序与属性"></button><div class="tools"><button id="audio" aria-label="音效" title="音效"></button><button id="help" aria-label="玩法说明" title="玩法说明"></button><button id="menu" aria-label="战局菜单" title="战局菜单"></button></div>
+ <button id="quick" aria-keyshortcuts="T">快速测试 · T</button><button id="queue" title="查看双方行动顺序与属性"></button><div class="tools"><button id="audio" aria-label="音效" title="音效"></button><button id="help" aria-label="玩法说明" title="玩法说明"></button><button id="menu" aria-label="战局菜单" title="战局菜单"></button></div>
 </header>
 <div id="tip"></div>
 
@@ -474,7 +480,7 @@ const copy=o=>JSON.parse(JSON.stringify(o));
 function fresh(){
  return {version:3,ch:0,party:[0,1,2,3,4],xp:heroes.map(()=>0),gear:[],history:[],boons:[],battle:null,complete:false};
 }
-function unlocked(c){return [0,1,2,3,4,5,...chapters.slice(0,c.history.length).map(a=>a.join).filter(n=>n!=null)]}
+function unlocked(c){if(c.training===true)return heroes.map(h=>h.id);return [0,1,2,3,4,5,...chapters.slice(0,c.history.length).map(a=>a.join).filter(n=>n!=null)]}
 function loot(ch,i){
  const slot=(ch+i)%2,tier=Math.min(9,ch+(i===0?1:0));
  return {id:ch*10+i,slot,tier,name:(slot?armors:weapons)[tier],value:slot?24+tier*8+(i===0?8:0):6+2*tier+(i===0?2:0),owner:null};
@@ -776,7 +782,8 @@ let campaign=fresh(),state=null,sound=read(key+'-s')!==false,stored=true,ctx;
 let mode='move',chosen=null,phase='player',busy=false,undo=null,timer,fast=read(key+'-speed')||false;
 function write(k,data){try{localStorage.setItem(k,JSON.stringify(data));return true}catch{return false}}
 const snapshot=()=>({campaign,undo,time:Date.now()});
-function save(){stored=write(key,snapshot());if(!stored)toast('无法自动存档，请在存档菜单导出进度')}
+let trial=null;
+function save(){if(trial)return;stored=write(key,snapshot());if(!stored)toast('无法自动存档，请在存档菜单导出进度')}
 function audio(kind='click'){
  if(!sound)return;
  try{
@@ -864,6 +871,7 @@ function orderPanel(){
  show('行动顺序','<p class="center">按速度从高到低，同速时按入场顺序。</p><div class="orderList">'+list.map((u,i)=>'<section class="book">'+figure(costume(u))+'<div><b class="'+(u.ally?'friend':'hostile')+'">'+(u.done?'已动':i===0?'当前':i+1)+' · '+u.name+'　'+(u.magic?'法术':'物理')+'</b><br>'+ranks(u)+'<br>'+powerText(u)+'<br>气血 '+u.hp+'/'+u.max+'　法力 '+u.mp+'/'+u.maxMp+'</div></section>').join('')+'</div>');
 }
 function hud(){
+ $('quick').textContent=trial?'测试中 · T':'快速测试 · T';$('quick').disabled=busy;
  const u=active(),c=stage(),player=phase==='player',k=tactic();
  $('land').setAttribute('data-field',c.map);
  set('number','第'+numerals[state.ch]+'回');set('title',c.title);
@@ -1103,10 +1111,10 @@ function camp(){
  const c=campaign,a=current(),ids=unlocked(c),picked=c.party.includes(focusId),full=c.party.length===5;
  const scroll=$('cards')?.scrollTop||0;
  $('camp').setAttribute('data-field',a.map);
- $('camp').innerHTML='<div class="vista"><div class="heroInk"></div><div class="nav"><div class="logo">水浒战棋 <small>奇谋</small></div><div class="navlinks"><button data-do="road">'+iconText('flag','章回')+'</button><button data-do="help">'+iconText('help','玩法')+'</button><button data-do="saves">'+iconText('save','存读档')+'</button></div></div>'+
+ $('camp').innerHTML='<div class="vista"><div class="heroInk"></div><div class="nav"><div class="logo">水浒战棋 <small>奇谋</small></div><div class="navlinks"><button data-do="road">'+iconText('flag','章回')+'</button><button data-do="help">'+iconText('help','玩法')+'</button><button data-do="saves">'+(trial?'退出测试':iconText('save','存读档'))+'</button></div></div>'+
  '<div class="storyhead"><div class="slogan">'+(c.complete?'十回全胜':chapterNo(c.ch))+'</div><h1>'+(c.complete?'义聚梁山':a.title)+'</h1></div><p class="intro">'+(c.complete?a.win:a.story)+'</p>'+
  '<div class="brief">'+iconText('flag',a.limit+' 回合内'+a.goal)+'<span>敌军 '+(a.enemy.length+a.wave.length)+'</span><span>酒坛 '+a.wine.length+'</span><span>宝箱 '+chestCount(a)+'</span></div></div>'+
- '<button class="quest" data-do="briefing"><b>◆ 限时奇谋　'+tricks[c.ch][1]+'</b><span>'+tricks[c.ch][2]+'</span><em>战术详解 ›</em></button><div class="campBody"><div class="roll"><div class="rollHead"><b>点将台</b><span>已聚义 '+ids.length+' / 13</span><span>点击勾选框调整阵容</span></div>'+
+ '<button class="quest" data-do="briefing"><b>◆ 限时奇谋　'+tricks[c.ch][1]+'</b><span>'+tricks[c.ch][2]+'</span><em>战术详解 ›</em></button><div class="campBody"><div class="roll"><div class="rollHead"><b>点将台</b><span>已聚义 '+ids.length+' / 13</span><button class="quickCamp" data-do="quick" aria-keyshortcuts="T">'+(trial?'测试中 · T':'快速测试 · T')+'</button></div>'+
  '<div id="cards">'+ids.map(id=>{
   const h=heroes[id],p=c.party.includes(id);
   return '<div class="card '+(id===focusId?'focus ':'')+(p?'in':'')+'"><button class="look" data-focus="'+id+'">'+figure(h.type)+'<div><small>'+h.role+'</small><strong>'+h.name+'</strong><span>Lv. '+level(c.xp[id])+'</span></div></button><button class="check" data-toggle="'+id+'" aria-label="'+(p?'撤下':'上阵')+h.name+'" aria-pressed="'+p+'">'+(p?'✓':'+')+'</button></div>';
@@ -1118,6 +1126,7 @@ function camp(){
 function enterBattle(){
  if(campaign.complete)return reset();
  state=start(campaign);if(!state)return;
+ if(trial&&trial.power)refill();
  mode='move';phase='player';busy=false;undo=null;
  save();display();audio('turn');
  if(!state.ch)toast('林冲身处险地 · 试着让他移动到金色「计」格',3300);else if(stage().wave.length)toast('第三回合将出现 '+state.wave.length+' 名援军',2200);
@@ -1133,13 +1142,14 @@ function backToCamp(){
  campaign.battle=state=null;phase='player';busy=false;undo=null;focusId=campaign.party[0]??0;save();camp();
 }
 function road(){
+ if(trial)return chooseTrial();
  show('梁山十回','<div class="road">'+chapters.map((a,i)=>'<p><b>'+chapterNo(i)+'　'+a.title+'</b><span>'+(campaign.history[i]?(campaign.history[i].hard?'险境 ':'')+'★'.repeat(campaign.history[i].stars||1)+'　'+campaign.history[i].round+' 回合':i===campaign.ch?'当前关卡':a.join!=null?'招募 '+heroes[a.join].name:'待挑战')+'</span></p>').join('')+'</div><section>战役据《水浒传》章回改编，人物可跨章出战。<br>已获加成　'+(campaign.boons.map(i=>perkNames[i]).join('、')||'无')+'</section>',[['重新启程',reset]]);
 }
 symbols.save='<path d="M5 4h18l5 5v19H5zM10 4v9h12V4M10 28V18h13v10M18 7v3"/>';
 $('camp').onclick=e=>{
  const b=e.target.closest('button');if(!b||dialog.open)return;
  const d=b.dataset;audio();
- if(d.do)return ({difficulty,briefing,road,help,saves,go:enterBattle})[d.do]();
+ if(d.do)return ({difficulty,briefing,road,help,saves,quick:quickMenu,go:enterBattle})[d.do]();
  if(d.gear!=null)return armory(+d.gear);
  if(d.focus!=null)focusId=+d.focus;
  if(d.toggle!=null){
@@ -1167,6 +1177,7 @@ function story(){
  show(a.title,mission(state)+'<p>'+a.story+'</p><section><b>'+a.place+'</b>　'+a.advice+'</section><section><b>胜利条件</b>　'+a.limit+' 回合内'+a.goal+'。<br><b>失败条件</b>　全员倒下或超过回合上限。</section><p>剩余酒坛 '+state.wine.length+'　宝箱 '+state.chests.length+(state.wave.length?'　第三回合援军 '+state.wave.length+' 人':'')+'</p><p>已开宝箱　'+(state.found.map(g=>g.name).join('、')||'无')+'</p>');
 }
 function outcome(){
+ if(trial)return trialResult();
  const s=state,a=stage();
  if(s.result==='lost')return show('兵败再战','<p>'+(!team(s).length?'好汉们已无力再战。':'超过本关回合上限。')+'本次战斗经验与宝箱将重置。</p>',[['调整阵容',backToCamp,true],['原阵重战',()=>{backToCamp();enterBattle()}],['读取存档',saves]],true);
  const after=i=>{claim(campaign,i);backToCamp();if(campaign.complete)road();else toast('已入库 · 点击武将的装备栏换装',2600)};
@@ -1185,6 +1196,7 @@ function reset(){
  show('重新启程','<p>将覆盖当前自动进度，保留手动存档。确定重开十回战役？</p>',[['重新开始',()=>{campaign=fresh();backToCamp()},true],['取消',()=>{}]]);
 }
 function menu(){
+ if(trial)return quickMenu();
  show('水浒战棋','<p class="center">'+chapterNo(state.ch)+' · '+stage().title+'</p>',[['继续战斗',()=>{},true],['存档与读档',saves],['战斗记录',report],['战斗速度　'+(fast?'快速':'正常'),()=>{fast=!fast;write(key+'-speed',fast);menu()}],['回营重新布阵',()=>show('撤回营地','<p>本关进度、战斗所得经验与宝箱将重置。已过关的奖励保留。</p>',[['确认撤回',backToCamp,true],['取消',menu]])],['重新启程',reset]]);
 }
 function endTurn(){
@@ -1200,6 +1212,7 @@ for(const [id,fn] of Object.entries({queue:orderPanel,help,menu,portrait:roster,
  $(id).onclick=()=>{if(can()){audio();fn()}};
 }
 document.onkeydown=e=>{
+ if(e.code==='KeyT'&&!e.altKey&&!e.metaKey&&!e.ctrlKey&&!e.repeat&&!dialog.open&&!busy){e.preventDefault();quickMenu();return}
  if(e.altKey||e.metaKey||e.ctrlKey||!can()||e.repeat)return;
  if(e.key==='Escape')command(active().moved?'back':'move');
  else if('1234'.includes(e.key))command([active().moved?'back':'move','attack','skill','rest'][+e.key-1]);
@@ -1208,7 +1221,7 @@ document.onkeydown=e=>{
 // Only accept known data for progress files. Text in a battle record is never markup.
 function valid(d){
  try{
- const c=d.campaign,num=(n,max=100000)=>Number.isInteger(n)&&n>=0&&n<=max;
+ const c=d.campaign;if(c.training)return false;const num=(n,max=100000)=>Number.isInteger(n)&&n>=0&&n<=max;
  if(!Array.isArray(c.history)||c.history.some(h=>h.stars!=null&&!num(h.stars,3)))return false;
  if(![2,3].includes(c.version)||!num(c.ch,9)||typeof c.complete!=='boolean'||!Array.isArray(c.history)||c.history.length!==(c.complete?10:c.ch)||!c.history.every(a=>num(a.round,16)&&num(a.boxes,3)&&num(a.alive,5))||!Array.isArray(c.boons)||c.boons.length!==c.history.length||!c.boons.every(i=>num(i,2)))return false;
  const ids=unlocked(c);
@@ -1264,6 +1277,7 @@ function upload(){
  saves();input.click();
 }
 function saves(){
+ if(trial)return stopTrial();
  const opts=[];
  for(let i=1;i<=3;i++){
   const k=key+'-'+i,d=read(k),has=valid(d);
@@ -1273,6 +1287,103 @@ function saves(){
  }
  show('存档与读档','<p class="center">'+(stored?'自动保存已开启 · 点击下方存档位保存或读取':'浏览器存储不可用，请导出文件')+'</p>',[...opts,['导出当前进度（JSON）',download],['导入存档文件',upload],['返回',()=>{if(state?.result)outcome()}]],true);
 }
+// A trial owns a separate campaign. Keep the live battle and its undo point untouched.
+function beginTrial(ch,setup=false,simulate=false){
+ if(!trial)trial={campaign,state,undo,focusId,mode,chosen,phase,enemyId,fast,power:true};
+ const party=campaign.party.length?[...campaign.party]:fresh().party,hard=!!campaign.hard;
+ campaign=fresh();campaign.training=true;campaign.ch=ch;campaign.party=party;campaign.hard=hard;
+ campaign.xp.fill(Math.max(trial.power?400:0,ch*120));
+ state=undo=null;mode='move';phase='player';enemyId=-1;busy=false;fast=true;focusId=party[0];clearTip();
+ if(setup)return camp();
+ if(!simulate)return enterBattle();
+ state=start(campaign);if(trial.power)refill();
+ $('game').hidden=false;$('camp').hidden=true;$('effects').innerHTML='';
+ simulateBattle();
+}
+function stopTrial(){
+ if(!trial)return;
+ ({campaign,state,undo,focusId,mode,chosen,phase,enemyId,fast}=trial);
+ trial=null;busy=false;$('effects').innerHTML='';clearTip();
+ if(state){$('game').hidden=false;$('camp').hidden=true;render()}else camp();
+ toast('已回到正式进度');
+}
+function refill(){
+ for(const u of team(state)){u.hp=u.max;u.mp=u.maxMp;u.rage=100}
+ state.seals=6;state.issued=0;
+}
+function chooseTrial(){
+ show('测试选关','<p>选择后进入临时点将台，可调难度、任选 13 位好汉中的 1 至 5 人。</p>',chapters.map((a,i)=>[chapterNo(i)+'　'+a.title,()=>beginTrial(i,true),i===campaign.ch]).concat([['返回',quickMenu]]));
+}
+function quickMenu(){
+ if(busy||dialog.open)return;
+ const ch=campaign.ch;
+ if(!trial)return show('快速测试','<p>'+chapterNo(ch)+' · '+current().title+'　'+(campaign.hard?'险境':'常规')+'</p><p>沿用出战阵容，从关卡开头试打。测试队伍按关卡配级，最低 5 级，全技能、满怒、6 枚军令，不带正式装备。按 T 返回测试面板。</p><b>临时演练不写入存档，退出后回到原进度。</b>',[
+ ['立即试打本关',()=>beginTrial(ch),true],
+ ['自动打完本关 · 查看战报',()=>beginTrial(ch,false,true)],
+ ['任选关卡与阵容',chooseTrial]]);
+ const opts=state?[
+ ['自动打完本关',()=>simulateBattle(),true],['自动推进一回合',()=>simulateBattle(true)],
+ ['回满气血、法力、怒气与军令',()=>{undo=null;refill();render();toast('全队已恢复')}],
+ ['重新试打',enterTrialAgain],['重选阵容',backToCamp]
+ ]:[['试打 · '+current().title,enterBattle,true, !campaign.party.length],
+ ['自动打完本关',()=>beginTrial(ch,false,true),false,!campaign.party.length],
+ [trial.power?'切换为常规开局 · 按关配级，无满怒':'切换为全技能满怒开局',()=>{trial.power=!trial.power;beginTrial(ch,true)}]];
+ show('测试中 · '+current().title,'<p>演练不存档。选关将重新开始测试。</p>',[...opts,['切换关卡',chooseTrial],['退出测试，返回正式进度',stopTrial]]);
+}
+function enterTrialAgain(){backToCamp();enterBattle()}
+$('quick').onclick=()=>{if(can())quickMenu()};
+function trialResult(){
+ const s=state;
+ show('测试 · '+(s.result==='won'?'胜利':'战败'),'<p>'+stage().title+'　'+(s.hard?'险境':'常规')+'　'+Math.min(stage().limit,s.round)+' 回合　存活 '+team(s).length+' 人</p><b>'+(s.result==='won'?'★'.repeat(medals(s))+'☆'.repeat(3-medals(s)):'演练结束')+'　'+(s.secret?'奇谋已达成':'未达成奇谋')+'　宝箱 '+s.found.length+'</b><p>本次测试不影响正式进度。</p>',[
+ ['再试一次',enterTrialAgain,true],['查看战报',()=>show('演练战报',s.log.map(t=>'<p>'+t+'</p>').join(''),[['返回',trialResult]],true)],['选择其他关卡',chooseResult],['退出测试，返回正式进度',stopTrial]],true);
+}
+function chooseResult(){backToCamp();chooseTrial()}
+function trialMove(s,u){
+ const a=chapters[s.ch],foes=team(s,false);
+ let best=-Infinity,move;
+ for(const [p,route] of paths(s,u)){
+  const actor={...u,p},gap=a.flag?dist(p,a.flag):Math.min(15,...foes.map(v=>dist(p,v.p)));
+  const value=(a.flag===p?10000:0)-gap*(a.flag?7:3)-route.length*.2+(s.wine.includes(p)&&u.hp<u.max*.65?35:0)+(!s.secret&&s.round<=2&&p===trick(s)[0]?55:0)-(risk(s,p)?22:0);
+  if(value>best){best=value;move={p}}
+  const scene={...s,units:s.units.map(w=>w===u?actor:w)};
+  for(const k of [null,...heroes[u.hero].skills]){
+   if(!canCast(u,k))continue;
+   for(const v of targets(scene,actor,k)){
+    const score=value+victims(scene,actor,v,k).reduce((n,w)=>{
+     const d=damage(actor,w,k);
+     return n+(k?.friend?Math.min(d,w.max-w.hp):Math.min(w.hp,d)+(d>=w.hp?22:0)+(w.type===5?12:0));
+    },0);
+    if(score>best){best=score;move={p,k,id:v.id}}
+   }
+  }
+ }
+ if(move.p!==u.p)arrive(s,u,move.p);
+ if(check(s))return;
+ if(move.id==null)rest(s,u);else strike(s,u,s.units[move.id],move.k);
+}
+function simulateBattle(single=false){
+ if(!trial||!state||busy)return;
+ const s=state,round=s.round;
+ mode='move';undo=null;busy=true;
+ while(!check(s)){
+  const u=initiative(s)[0];
+  if(!u){newTurn(s);continue}
+  if(u.ally){
+   if(u.guardUntil<=s.round)u.guard=false;
+   s.sel=u.id;
+   if(single&&s.round!==round)break;
+   trialMove(s,u);
+  }else{
+   const {route,victim}=enemyPlan(s,u);
+   if(route.length)arrive(s,u,route.at(-1));
+   if(victim)strike(s,u,victim);
+  }
+  endAction(u);
+ }
+ busy=false;phase='player';enemyId=-1;
+ if(!finish()){render();toast('已推进至第 '+s.round+' 回合')}
+}
+
 const initial=read(key)??read('ls-tactics-ten-2');
 if(valid(initial))loadGame(initial);else{camp();if(!initial)save();else toast('自动进度损坏，可导入备份文件')}
 </script></body>
