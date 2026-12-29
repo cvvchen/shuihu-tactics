@@ -1,0 +1,51 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>雅集掼蛋 · 四人对局</title>
+<meta name="theme-color" content="#082e2c">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<main id="table">
+<header>
+<div class="brand"><h1>雅集掼蛋</h1><span class="seal">雅玩</span><span id="round"></span></div>
+<div id="score"></div>
+<nav>
+<button data-act="difficulty" id="difficulty" title="电脑难度"></button>
+<button data-act="sound" id="sound" aria-label="音效"></button>
+<button data-act="rules" data-icon="book" title="玩法规则" aria-label="玩法规则"></button>
+<button data-act="settings" data-icon="settings" title="设置与暂停" aria-label="设置与暂停"></button>
+</nav>
+</header>
+<section id="field">
+<div class="seat top" id="p2"></div>
+<div class="seat left" id="p3"></div>
+<div class="seat right" id="p1"></div>
+<div id="center">
+<svg class="medal" viewBox="0 0 300 300" fill="none" stroke="currentColor">
+<defs>
+<g id="petal"><path d="M150 146 Q93 100 150 48 Q207 100 150 146 M150 146 Q106 101 150 59 Q194 101 150 146"/><path d="M150 35l5 6-5 6-5-6z M150 15l5 6-5 6-5-6z"/><path d="M133 31q-7 25-28 17t-3-14q8-3 6 5t-6 0"/></g>
+<g id="arc"><use href="#petal"/><use href="#petal" transform="rotate(30 150 150)"/><use href="#petal" transform="rotate(60 150 150)"/></g>
+</defs>
+<circle cx="150" cy="150" r="129"/><circle cx="150" cy="150" r="124" stroke-width="2"/><circle cx="150" cy="150" r="117"/><circle cx="150" cy="150" r="101"/>
+<use href="#arc"/><use href="#arc" transform="rotate(90 150 150)"/><use href="#arc" transform="rotate(180 150 150)"/><use href="#arc" transform="rotate(270 150 150)"/>
+</svg>
+<div id="trick"></div>
+</div>
+<div id="notice" role="status"></div>
+</section>
+<section id="playbar">
+<div id="p0" class="seat me"></div>
+<div id="actions"></div>
+<div id="tools">
+<button data-act="sort" id="sort"></button>
+<button data-act="history" data-icon="history" title="牌局记录">牌谱</button>
+</div>
+</section>
+<div id="hand" aria-label="我的手牌"></div>
+<div id="footer"><span></span><i></i><span></span></div>
+</main>
+<dialog id="modal" aria-labelledby="dialogTitle"><div id="panel"></div></dialog>
+<script src="game.js"></script><script src="ui.js"></script>
+</body></html>
